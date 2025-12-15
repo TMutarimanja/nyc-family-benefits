@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Benefits Screener - NYC Family Benefits{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Find Your Benefits</h1>
+        <p>Answer a few questions to see which NYC programs you may qualify for and estimate your potential savings.</p>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+        <div class="step active">
+            <span class="step-number">1</span>
+            <span class="step-label">Your Information</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step">
+            <span class="step-number">2</span>
+            <span class="step-label">Your Results</span>
+        </div>
+    </div>
+
+    <!-- Screener Form -->
+    <div class="form-section animate-fade-in">
+        <form method="POST" action="{{ url_for('benefits.screener') }}" id="benefits-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-group">
+                <label for="zip_code" class="form-label">
+                    ZIP Code
+                    <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for ZIP code">
+                        i
+                        <span class="tooltip-content">Enter your 5-digit NYC ZIP code. This helps us find location-specific programs.</span>
+                    </span>
+                </label>
+                <input type="text" 
+                       id="zip_code" 
+                       name="zip_code" 
+                       class="form-control" 
+                       placeholder="e.g., 10001"
+                       pattern="[0-9]{5}"
+                       maxlength="5"
+                       required
+                       aria-describedby="zip-hint">
+                <span id="zip-hint" class="form-hint">NYC ZIP codes start with 100, 101, 102, 103, 104, 110, 111, 112, 113, 114, or 116</span>
+            </div>
+
+            <div class="form-group">
+                <label for="income" class="form-label">
+                    Annual Household Income
+                    <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for income">
+                        i
+                        <span class="tooltip-content">Enter your total household income before taxes. Include wages, benefits, and any other income sources.</span>
+                    </span>
+                </label>
+                <input type="number" 
+                       id="income" 
+                       name="income" 
+                       class="form-control" 
+                       placeholder="e.g., 45000"
+                       min="0"
+                       max="1000000"
+                       required
+                       aria-describedby="income-hint">
+                <span id="income-hint" class="form-hint">Your gross annual income (before taxes)</span>
+            </div>
+
+            <div class="form-group">
+                <label for="family_size" class="form-label">
+                    Household Size
+                    <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for family size">
+                        i
+                        <span class="tooltip-content">Include all people living in your household, including yourself, spouse/partner, and all children.</span>
+                    </span>
+                </label>
+                <select id="family_size" name="family_size" class="form-control" required>
+                    <option value="">Select household size</option>
+                    <option value="1">1 person</option>
+                    <option value="2">2 people</option>
+                    <option value="3">3 people</option>
+                    <option value="4">4 people</option>
+                    <option value="5">5 people</option>
+                    <option value="6">6 people</option>
+                    <option value="7">7 people</option>
+                    <option value="8">8+ people</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="num_children" class="form-label">
+                    Number of Children
+                    <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for number of children">
+                        i
+                        <span class="tooltip-content">How many children under 18 live in your household?</span>
+                    </span>
+                </label>
+                <select id="num_children" name="num_children" class="form-control" required>
+                    <option value="">Select number of children</option>
+                    <option value="1">1 child</option>
+                    <option value="2">2 children</option>
+                    <option value="3">3 children</option>
+                    <option value="4">4 children</option>
+                    <option value="5">5+ children</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="youngest_child_age" class="form-label">
+                    Age of Youngest Child
+                    <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for child age">
+                        i
+                        <span class="tooltip-content">This helps us identify age-specific programs like Pre-K, 3-K, and childcare subsidies.</span>
+                    </span>
+                </label>
+                <select id="youngest_child_age" name="youngest_child_age" class="form-control" required>
+                    <option value="">Select age</option>
+                    <option value="0">Under 1 year</option>
+                    <option value="1">1 year old</option>
+                    <option value="2">2 years old</option>
+                    <option value="3">3 years old</option>
+                    <option value="4">4 years old</option>
+                    <option value="5">5 years old</option>
+                    <option value="6">6-12 years old</option>
+                    <option value="13">13-17 years old</option>
+                </select>
+            </div>
+
+            <div style="margin-top: var(--spacing-xl);">
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" data-track="screener-submit">
+                    See My Results
+                </button>
+            </div>
+
+            <p style="text-align: center; margin-top: var(--spacing-lg); font-size: var(--font-size-sm); color: var(--color-gray-500);">
+                Your information is secure and never shared. <a href="{{ url_for('main.faq') }}">Learn more</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

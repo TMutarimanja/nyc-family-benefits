@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Profile - NYC Family Benefits{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+    <div class="page-header">
+        <h1>Your Profile</h1>
+        <p>Update your information to get better co-op matches and save your preferences.</p>
+    </div>
+
+    <div class="form-section animate-fade-in">
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <!-- Basic Info -->
+            <h3 style="margin-bottom: var(--spacing-lg); padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--color-gray-200);">👨‍👩‍👧 Family Information</h3>
+            
+            <div class="form-group">
+                <label for="family_name" class="form-label">Family Name</label>
+                <input type="text" 
+                       id="family_name" 
+                       name="family_name" 
+                       class="form-control" 
+                       value="{{ user.family_name }}"
+                       required>
+                <span class="form-hint">This is how other families will see you</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+                <div class="form-group">
+                    <label for="zip_code" class="form-label">ZIP Code</label>
+                    <input type="text" 
+                           id="zip_code" 
+                           name="zip_code" 
+                           class="form-control" 
+                           value="{{ user.zip_code or '' }}"
+                           pattern="[0-9]{5}"
+                           maxlength="5">
+                </div>
+
+                <div class="form-group">
+                    <label for="neighborhood" class="form-label">Neighborhood</label>
+                    <select id="neighborhood" name="neighborhood" class="form-control">
+                        <option value="">Select neighborhood</option>
+                        <optgroup label="Manhattan">
+                            <option value="Upper West Side" {{ 'selected' if user.neighborhood == 'Upper West Side' else '' }}>Upper West Side</option>
+                            <option value="Upper East Side" {{ 'selected' if user.neighborhood == 'Upper East Side' else '' }}>Upper East Side</option>
+                            <option value="Harlem" {{ 'selected' if user.neighborhood == 'Harlem' else '' }}>Harlem</option>
+                            <option value="Washington Heights" {{ 'selected' if user.neighborhood == 'Washington Heights' else '' }}>Washington Heights</option>
+                            <option value="Midtown" {{ 'selected' if user.neighborhood == 'Midtown' else '' }}>Midtown</option>
+                            <option value="Chelsea" {{ 'selected' if user.neighborhood == 'Chelsea' else '' }}>Chelsea</option>
+                            <option value="Greenwich Village" {{ 'selected' if user.neighborhood == 'Greenwich Village' else '' }}>Greenwich Village</option>
+                            <option value="Lower East Side" {{ 'selected' if user.neighborhood == 'Lower East Side' else '' }}>Lower East Side</option>
+                        </optgroup>
+                        <optgroup label="Brooklyn">
+                            <option value="Park Slope" {{ 'selected' if user.neighborhood == 'Park Slope' else '' }}>Park Slope</option>
+                            <option value="Williamsburg" {{ 'selected' if user.neighborhood == 'Williamsburg' else '' }}>Williamsburg</option>
+                            <option value="Brooklyn Heights" {{ 'selected' if user.neighborhood == 'Brooklyn Heights' else '' }}>Brooklyn Heights</option>
+                            <option value="DUMBO" {{ 'selected' if user.neighborhood == 'DUMBO' else '' }}>DUMBO</option>
+                            <option value="Bed-Stuy" {{ 'selected' if user.neighborhood == 'Bed-Stuy' else '' }}>Bed-Stuy</option>
+                            <option value="Crown Heights" {{ 'selected' if user.neighborhood == 'Crown Heights' else '' }}>Crown Heights</option>
+                            <option value="Bay Ridge" {{ 'selected' if user.neighborhood == 'Bay Ridge' else '' }}>Bay Ridge</option>
+                            <option value="Bushwick" {{ 'selected' if user.neighborhood == 'Bushwick' else '' }}>Bushwick</option>
+                        </optgroup>
+                        <optgroup label="Queens">
+                            <option value="Astoria" {{ 'selected' if user.neighborhood == 'Astoria' else '' }}>Astoria</option>
+                            <option value="Long Island City" {{ 'selected' if user.neighborhood == 'Long Island City' else '' }}>Long Island City</option>
+                            <option value="Jackson Heights" {{ 'selected' if user.neighborhood == 'Jackson Heights' else '' }}>Jackson Heights</option>
+                            <option value="Flushing" {{ 'selected' if user.neighborhood == 'Flushing' else '' }}>Flushing</option>
+                            <option value="Forest Hills" {{ 'selected' if user.neighborhood == 'Forest Hills' else '' }}>Forest Hills</option>
+                        </optgroup>
+                        <optgroup label="Bronx">
+                            <option value="Riverdale" {{ 'selected' if user.neighborhood == 'Riverdale' else '' }}>Riverdale</option>
+                            <option value="Fordham" {{ 'selected' if user.neighborhood == 'Fordham' else '' }}>Fordham</option>
+                            <option value="Pelham Bay" {{ 'selected' if user.neighborhood == 'Pelham Bay' else '' }}>Pelham Bay</option>
+                        </optgroup>
+                        <optgroup label="Staten Island">
+                            <option value="St. George" {{ 'selected' if user.neighborhood == 'St. George' else '' }}>St. George</option>
+                            <option value="Tottenville" {{ 'selected' if user.neighborhood == 'Tottenville' else '' }}>Tottenville</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Children Info -->
+            <h3 style="margin-top: var(--spacing-xl); margin-bottom: var(--spacing-lg); padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--color-gray-200);">👶 Children Information</h3>
+
+            <div class="form-group">
+                <label for="child_ages" class="form-label">Children's Ages</label>
+                <input type="text" 
+                       id="child_ages" 
+                       name="child_ages" 
+                       class="form-control" 
+                       placeholder="e.g., 2, 5"
+                       value="{{ user.child_ages or '' }}">
+                <span class="form-hint">Separate multiple ages with commas</span>
+            </div>
+
+            <div class="form-group">
+                <label for="child_status" class="form-label">Youngest Child's Stage</label>
+                <select id="child_status" name="child_status" class="form-control">
+                    <option value="">Select stage</option>
+                    <option value="Infant" {{ 'selected' if user.child_status == 'Infant' else '' }}>Infant (0-12 months)</option>
+                    <option value="Toddler" {{ 'selected' if user.child_status == 'Toddler' else '' }}>Toddler (1-3 years)</option>
+                    <option value="Preschool" {{ 'selected' if user.child_status == 'Preschool' else '' }}>Preschool (3-5 years)</option>
+                    <option value="School Age" {{ 'selected' if user.child_status == 'School Age' else '' }}>School Age (5+ years)</option>
+                </select>
+            </div>
+
+            <!-- Co-op Settings -->
+            <h3 style="margin-top: var(--spacing-xl); margin-bottom: var(--spacing-lg); padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--color-gray-200);">🤝 Childcare Co-op</h3>
+
+            <div class="form-group" style="display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-md); background: var(--color-gray-50); border-radius: var(--radius-md);">
+                <input type="checkbox" 
+                       id="looking_for_coop" 
+                       name="looking_for_coop" 
+                       style="width: 24px; height: 24px;"
+                       {{ 'checked' if user.looking_for_coop else '' }}>
+                <label for="looking_for_coop" style="margin: 0; cursor: pointer;">
+                    <strong>I'm looking for a childcare co-op match</strong><br>
+                    <span style="font-size: var(--font-size-sm); color: var(--color-gray-600);">Enable this to appear in search results for other families</span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Availability</label>
+                <span class="form-hint" style="display: block; margin-bottom: var(--spacing-sm);">When are you available for care swaps?</span>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-sm);">
+                    {% set avail_list = user.availability_list %}
+                    <label style="display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-sm); background: var(--color-gray-50); border-radius: var(--radius-sm); cursor: pointer;">
+                        <input type="checkbox" name="availability" value="Weekday mornings" {{ 'checked' if 'Weekday mornings' in avail_list else '' }}>
+                        Weekday mornings
+                    </label>
+                    <label style="display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-sm); background: var(--color-gray-50); border-radius: var(--radius-sm); cursor: pointer;">
+                        <input type="checkbox" name="availability" value="Weekday afternoons" {{ 'checked' if 'Weekday afternoons' in avail_list else '' }}>
+                        Weekday afternoons
+                    </label>
+                    <label style="display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-sm); background: var(--color-gray-50); border-radius: var(--radius-sm); cursor: pointer;">
+                        <input type="checkbox" name="availability" value="Weekday evenings" {{ 'checked' if 'Weekday evenings' in avail_list else '' }}>
+                        Weekday evenings
+                    </label>
+                    <label style="display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-sm); background: var(--color-gray-50); border-radius: var(--radius-sm); cursor: pointer;">
+                        <input type="checkbox" name="availability" value="Weekends" {{ 'checked' if 'Weekends' in avail_list else '' }}>
+                        Weekends
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="bio" class="form-label">About Your Family</label>
+                <textarea id="bio" 
+                          name="bio" 
+                          class="form-control" 
+                          rows="4" 
+                          placeholder="Tell other families a bit about yourselves...">{{ user.bio or '' }}</textarea>
+                <span class="form-hint">This will be shown to families you match with</span>
+            </div>
+
+            <div style="margin-top: var(--spacing-xl); display: flex; gap: var(--spacing-md);">
+                <button type="submit" class="btn btn-primary btn-lg" style="flex: 1;">
+                    Save Profile
+                </button>
+                <a href="{{ url_for('main.home') }}" class="btn btn-outline btn-lg">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Account Info -->
+    <div style="max-width: 600px; margin: var(--spacing-2xl) auto 0; padding: var(--spacing-lg); background: var(--color-gray-50); border-radius: var(--radius-lg);">
+        <h4 style="margin: 0 0 var(--spacing-sm) 0;">Account</h4>
+        <p style="margin: 0; color: var(--color-gray-600); font-size: var(--font-size-sm);">
+            Signed in as <strong>{{ user.email }}</strong><br>
+            Member since {{ user.created_at.strftime('%B %Y') }}
+        </p>
+        <a href="{{ url_for('auth.logout') }}" style="font-size: var(--font-size-sm); color: var(--color-gray-500);">Sign out</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Benefits Results - NYC Family Benefits{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Step Indicator -->
+    <div class="step-indicator" style="margin-top: var(--spacing-xl);">
+        <div class="step completed">
+            <span class="step-number">✓</span>
+            <span class="step-label">Your Information</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step active">
+            <span class="step-number">2</span>
+            <span class="step-label">Your Results</span>
+        </div>
+    </div>
+
+    <!-- Results Hero -->
+    <div class="results-hero animate-fade-in">
+        <p style="font-size: var(--font-size-lg); color: var(--color-gray-600); margin-bottom: var(--spacing-sm);">Based on your information, you could save up to</p>
+        <div class="savings-amount">${{ "{:,}".format(estimated_savings) }}/year</div>
+        <p>You may be eligible for {{ programs|length }} benefit program{{ 's' if programs|length != 1 else '' }}, ranked by potential value.</p>
+        
+        {% if profile_summary %}
+        <div style="display: flex; gap: var(--spacing-lg); justify-content: center; flex-wrap: wrap; margin-top: var(--spacing-lg);">
+            <span style="background: var(--color-gray-100); padding: var(--spacing-xs) var(--spacing-md); border-radius: var(--radius-full); font-size: var(--font-size-sm);">
+                {{ profile_summary.income_category }}
+            </span>
+            <span style="background: var(--color-gray-100); padding: var(--spacing-xs) var(--spacing-md); border-radius: var(--radius-full); font-size: var(--font-size-sm);">
+                Family of {{ profile_summary.family_size }}
+            </span>
+            <span style="background: var(--color-gray-100); padding: var(--spacing-xs) var(--spacing-md); border-radius: var(--radius-full); font-size: var(--font-size-sm);">
+                {{ profile_summary.num_children }} child{% if profile_summary.num_children != 1 %}ren{% endif %}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Smart Recommendations -->
+    {% if recommendations %}
+    <div class="recommendations-section animate-fade-in" style="margin-bottom: var(--spacing-2xl);">
+        <h2 style="font-size: var(--font-size-xl); margin-bottom: var(--spacing-lg);">💡 Personalized Recommendations</h2>
+        <div style="display: grid; gap: var(--spacing-md);">
+            {% for rec in recommendations[:4] %}
+            <div class="recommendation-card" style="background: {% if rec.type == 'urgent' %}#FEF3C7{% elif rec.type == 'high-value' %}#DCFCE7{% else %}white{% endif %}; border: 1px solid var(--color-gray-200); border-radius: var(--radius-lg); padding: var(--spacing-lg); display: flex; gap: var(--spacing-md); align-items: flex-start;">
+                <span style="font-size: var(--font-size-2xl);">{{ rec.icon }}</span>
+                <div style="flex: 1;">
+                    <h4 style="margin: 0 0 var(--spacing-xs) 0; font-size: var(--font-size-md);">{{ rec.title }}</h4>
+                    <p style="margin: 0 0 var(--spacing-sm) 0; color: var(--color-gray-600); font-size: var(--font-size-sm);">{{ rec.description }}</p>
+                    <span style="font-size: var(--font-size-xs); color: var(--color-primary); font-weight: 500;">→ {{ rec.action }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Application Plan -->
+    {% if application_plan %}
+    <div class="application-plan-section animate-fade-in" style="margin-bottom: var(--spacing-2xl);">
+        <h2 style="font-size: var(--font-size-xl); margin-bottom: var(--spacing-sm);">📅 Your Application Plan</h2>
+        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-lg);">Follow this step-by-step plan to maximize your benefits. We've ordered them for optimal timing and processing.</p>
+        
+        <div class="plan-timeline" style="position: relative;">
+            {% for step in application_plan %}
+            <div class="plan-step" style="display: flex; gap: var(--spacing-lg); margin-bottom: var(--spacing-xl); position: relative;">
+                <!-- Step Number -->
+                <div style="flex-shrink: 0; width: 48px; height: 48px; background: {% if step.step == 1 %}var(--color-primary){% elif step.step <= 3 %}var(--color-success){% else %}var(--color-gray-400){% endif %}; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--font-size-lg); z-index: 1;">
+                    {{ step.step }}
+                </div>
+                
+                <!-- Connector Line -->
+                {% if not loop.last %}
+                <div style="position: absolute; left: 23px; top: 48px; width: 2px; height: calc(100% - 24px); background: var(--color-gray-200);"></div>
+                {% endif %}
+                
+                <!-- Step Content -->
+                <div style="flex: 1; background: white; border: 1px solid var(--color-gray-200); border-radius: var(--radius-lg); padding: var(--spacing-lg); {% if step.step == 1 %}border-left: 4px solid var(--color-primary);{% endif %}">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-sm); margin-bottom: var(--spacing-sm);">
+                        <h3 style="margin: 0; font-size: var(--font-size-lg);">{{ step.program_name }}</h3>
+                        <span style="font-size: var(--font-size-lg); font-weight: 700; color: var(--color-success);">${{ "{:,}".format(step.program_value) }}/yr</span>
+                    </div>
+                    
+                    <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-md); margin-bottom: var(--spacing-md);">
+                        <span style="background: #DBEAFE; color: #1E40AF; padding: var(--spacing-xs) var(--spacing-sm); border-radius: var(--radius-sm); font-size: var(--font-size-xs); font-weight: 500;">
+                            ⏰ {{ step.when_to_apply }}
+                        </span>
+                        <span style="background: var(--color-gray-100); color: var(--color-gray-700); padding: var(--spacing-xs) var(--spacing-sm); border-radius: var(--radius-sm); font-size: var(--font-size-xs);">
+                            📊 Processing: {{ step.processing_time }}
+                        </span>
+                    </div>
+                    
+                    <p style="color: var(--color-gray-600); font-size: var(--font-size-sm); margin-bottom: var(--spacing-md);">{{ step.reason }}</p>
+                    
+                    <!-- Documents Needed -->
+                    <details style="margin-bottom: var(--spacing-md);">
+                        <summary style="cursor: pointer; font-weight: 600; font-size: var(--font-size-sm); color: var(--color-gray-700);">📄 Documents Needed</summary>
+                        <ul style="margin: var(--spacing-sm) 0 0 var(--spacing-lg); padding: 0; font-size: var(--font-size-sm); color: var(--color-gray-600);">
+                            {% for doc in step.documents_needed %}
+                            <li style="margin-bottom: var(--spacing-xs);">{{ doc }}</li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                    
+                    <!-- Tips -->
+                    <details style="margin-bottom: var(--spacing-md);">
+                        <summary style="cursor: pointer; font-weight: 600; font-size: var(--font-size-sm); color: var(--color-gray-700);">💡 Application Tips</summary>
+                        <ul style="margin: var(--spacing-sm) 0 0 var(--spacing-lg); padding: 0; font-size: var(--font-size-sm); color: var(--color-gray-600);">
+                            {% for tip in step.tips %}
+                            <li style="margin-bottom: var(--spacing-xs);">{{ tip }}</li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-sm);">
+                        <a href="{{ step.apply_url }}" target="_blank" rel="noopener" class="btn btn-primary" style="font-size: var(--font-size-sm);">
+                            Apply Now →
+                        </a>
+                        {% if not loop.last %}
+                        <span style="font-size: var(--font-size-xs); color: var(--color-gray-500);">
+                            Then wait: <strong>{{ step.wait_before_next }}</strong> before next step
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Plan Summary -->
+        <div style="background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%); border-radius: var(--radius-lg); padding: var(--spacing-lg); margin-top: var(--spacing-lg);">
+            <h4 style="margin: 0 0 var(--spacing-sm) 0; font-size: var(--font-size-md);">📌 Plan Summary</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--spacing-md);">
+                <div>
+                    <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-primary);">{{ application_plan|length }}</div>
+                    <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">Applications</div>
+                </div>
+                <div>
+                    <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-success);">${{ "{:,}".format(estimated_savings) }}</div>
+                    <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">Potential Annual Savings</div>
+                </div>
+                <div>
+                    <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-primary);">~4-6 weeks</div>
+                    <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">Est. Time to Complete</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Programs List -->
+    {% if programs %}
+        <h2 style="font-size: var(--font-size-xl); margin-bottom: var(--spacing-lg);">📋 Eligible Programs (Ranked by Value)</h2>
+        <div class="programs-list">
+            {% for program in programs %}
+                <div class="program-card animate-fade-in" style="{% if program.priority == 'high' %}border-left: 4px solid var(--color-success);{% elif program.priority == 'medium' %}border-left: 4px solid var(--color-warning);{% endif %}">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-sm); margin-bottom: var(--spacing-sm);">
+                        <span class="category">{{ program.category }}</span>
+                        <span class="priority-badge priority-{{ program.priority }}" style="font-size: var(--font-size-xs); padding: var(--spacing-xs) var(--spacing-sm); border-radius: var(--radius-full); font-weight: 600; {% if program.priority == 'high' %}background: #DCFCE7; color: #166534;{% elif program.priority == 'medium' %}background: #FEF3C7; color: #92400E;{% else %}background: var(--color-gray-100); color: var(--color-gray-600);{% endif %}">
+                            {{ program.priority_label }}
+                        </span>
+                    </div>
+                    <h3>{{ program.name }}</h3>
+                    <div class="value">${{ "{:,}".format(program.estimated_value) }}/year</div>
+                    <p class="description">{{ program.description }}</p>
+                    
+                    <div class="eligibility">
+                        <strong>Why you may qualify:</strong> {{ program.eligibility_reason }}
+                        <br><br>
+                        <strong>General eligibility:</strong> {{ program.eligibility_notes }}
+                    </div>
+                    
+                    <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap; align-items: center;">
+                        <a href="{{ program.apply_url }}" target="_blank" rel="noopener" class="btn btn-success" data-track="apply-{{ program.id }}">
+                            Apply Now →
+                        </a>
+                        <span class="tooltip-trigger" tabindex="0" style="align-self: center;">
+                            i
+                            <span class="tooltip-content">This link will take you to the official program website to complete your application.</span>
+                        </span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">📋</div>
+            <h3>No Programs Found</h3>
+            <p>Based on the information provided, we couldn't find matching programs. This doesn't mean you're not eligible—try adjusting your information or contact NYC Human Resources Administration for personalized help.</p>
+            <a href="{{ url_for('benefits.screener') }}" class="btn btn-primary">Try Again</a>
+        </div>
+    {% endif %}
+
+    <!-- Additional Actions -->
+    <div style="text-align: center; padding: var(--spacing-2xl) 0; border-top: 1px solid var(--color-gray-200); margin-top: var(--spacing-2xl);">
+        <h3>Want to save even more?</h3>
+        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-lg);">Join our childcare co-op to connect with local families and share childcare costs.</p>
+        <div class="cta-container">
+            <a href="{{ url_for('coop.onboarding') }}" class="btn btn-primary" data-track="results-coop-cta">
+                Join Childcare Co-op
+            </a>
+            <a href="{{ url_for('tools.childcare_calculator') }}" class="btn btn-secondary" data-track="results-calculator-cta">
+                Calculate Childcare Costs
+            </a>
+            <a href="{{ url_for('benefits.screener') }}" class="btn btn-outline">
+                Start Over
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for external links -->
+<div id="external-link-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: var(--radius-xl); padding: var(--spacing-xl); max-width: 500px; margin: var(--spacing-lg); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+        <h3 style="margin: 0 0 var(--spacing-md) 0;">🔗 External Application Link</h3>
+        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-md);">Click the button below to open the official application website in a new tab:</p>
+        <div style="background: var(--color-gray-100); padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-lg); word-break: break-all; font-family: monospace; font-size: var(--font-size-sm);" id="modal-url"></div>
+        <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
+            <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="flex: 1; text-align: center;">
+                Open Application Site →
+            </a>
+            <button onclick="closeModal()" class="btn btn-outline" style="flex: 1;">Cancel</button>
+        </div>
+        <p style="font-size: var(--font-size-xs); color: var(--color-gray-500); margin-top: var(--spacing-md); margin-bottom: 0;">
+            💡 Tip: If the link doesn't open, right-click and select "Open in new tab" or copy the URL above.
+        </p>
+    </div>
+</div>
+
+<script>
+// Handle external link clicks
+document.querySelectorAll('a[target="_blank"]').forEach(link => {
+    if (link.href && link.href.startsWith('http') && !link.href.includes('127.0.0.1') && !link.href.includes('localhost')) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            showModal(this.href);
+        });
+    }
+});
+
+function showModal(url) {
+    document.getElementById('modal-url').textContent = url;
+    document.getElementById('modal-link').href = url;
+    document.getElementById('external-link-modal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('external-link-modal').style.display = 'none';
+}
+
+// Close modal on background click
+document.getElementById('external-link-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+});
+</script>
+{% endblock %}

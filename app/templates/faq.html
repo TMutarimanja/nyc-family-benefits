@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}FAQ - NYC Family Benefits{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Frequently Asked Questions</h1>
+        <p>Find answers to common questions about benefits, co-ops, and how our tools work.</p>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="faq-section">
+        {% for faq in faqs %}
+        <div class="faq-item animate-fade-in">
+            <h2 class="faq-question">
+                {{ faq.question }}
+                <span style="font-size: var(--font-size-lg); color: var(--color-gray-400);">+</span>
+            </h2>
+            <div class="faq-answer">
+                {{ faq.answer }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Still Have Questions -->
+    <div style="text-align: center; padding: var(--spacing-3xl) 0; margin-top: var(--spacing-xl); border-top: 1px solid var(--color-gray-200);">
+        <h2>Still have questions?</h2>
+        <p style="color: var(--color-gray-600); max-width: 500px; margin: var(--spacing-md) auto var(--spacing-xl);">
+            Our tools are designed to help you get started. For specific questions about program eligibility, contact the program directly.
+        </p>
+        <div class="cta-container">
+            <a href="{{ url_for('benefits.screener') }}" class="btn btn-primary">
+                Check My Benefits
+            </a>
+            <a href="{{ url_for('coop.onboarding') }}" class="btn btn-secondary">
+                Join a Co-op
+            </a>
+        </div>
+    </div>
+
+    <!-- Resources -->
+    <div style="padding: var(--spacing-2xl) 0;">
+        <h2 style="text-align: center; margin-bottom: var(--spacing-xl);">Helpful Resources</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg); max-width: 900px; margin: 0 auto;">
+            <a href="https://access.nyc.gov/" target="_blank" rel="noopener" class="card" style="text-decoration: none; color: inherit;">
+                <h3 style="color: var(--color-primary); margin-bottom: var(--spacing-sm);">ACCESS NYC</h3>
+                <p style="font-size: var(--font-size-sm); margin: 0;">Official NYC portal to screen for and apply to over 30 city, state, and federal benefit programs.</p>
+            </a>
+            <a href="https://www.myschools.nyc/" target="_blank" rel="noopener" class="card" style="text-decoration: none; color: inherit;">
+                <h3 style="color: var(--color-primary); margin-bottom: var(--spacing-sm);">MySchools NYC</h3>
+                <p style="font-size: var(--font-size-sm); margin: 0;">Apply for free Pre-K and 3-K programs, as well as kindergarten through high school.</p>
+            </a>
+            <a href="https://www.nyc.gov/site/hra/help/snap-special-supplemental-nutrition-assistance-program.page" target="_blank" rel="noopener" class="card" style="text-decoration: none; color: inherit;">
+                <h3 style="color: var(--color-primary); margin-bottom: var(--spacing-sm);">SNAP Benefits</h3>
+                <p style="font-size: var(--font-size-sm); margin: 0;">Learn about food assistance benefits and how to apply.</p>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

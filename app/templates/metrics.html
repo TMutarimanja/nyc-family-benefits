@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Site Metrics - NYC Family Benefits{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Site Metrics Dashboard</h1>
+        <p>Analytics overview for NYC Family Benefits (prototype metrics)</p>
+    </div>
+
+    <!-- Main Metrics -->
+    <div class="metrics-grid">
+        <div class="metric-card animate-fade-in">
+            <div class="value">{{ metrics.total_events }}</div>
+            <div class="label">Total Events</div>
+        </div>
+        <div class="metric-card animate-fade-in">
+            <div class="value">{{ metrics.unique_sessions }}</div>
+            <div class="label">Unique Sessions</div>
+        </div>
+        <div class="metric-card animate-fade-in">
+            <div class="value">{{ metrics.screener_completion_rate }}%</div>
+            <div class="label">Screener Completion</div>
+        </div>
+        <div class="metric-card animate-fade-in">
+            <div class="value">{{ metrics.calculator_engagement }}%</div>
+            <div class="label">Calculator Engagement</div>
+        </div>
+    </div>
+
+    <!-- Detailed Metrics -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: var(--spacing-xl); margin-top: var(--spacing-xl);">
+        
+        <!-- Events by Type -->
+        <div class="card">
+            <h3>Events by Type</h3>
+            {% if metrics.events_by_type %}
+                <table style="width: 100%; border-collapse: collapse; margin-top: var(--spacing-md);">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--color-gray-200);">
+                            <th style="text-align: left; padding: var(--spacing-sm);">Event</th>
+                            <th style="text-align: right; padding: var(--spacing-sm);">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in metrics.events_by_type %}
+                        <tr style="border-bottom: 1px solid var(--color-gray-100);">
+                            <td style="padding: var(--spacing-sm);">{{ event.name }}</td>
+                            <td style="text-align: right; padding: var(--spacing-sm); font-weight: 600;">{{ event.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: var(--color-gray-500); text-align: center; padding: var(--spacing-xl);">No events recorded yet</p>
+            {% endif %}
+        </div>
+
+        <!-- Top CTA Clicks -->
+        <div class="card">
+            <h3>Top Button Clicks</h3>
+            {% if metrics.top_cta_clicks %}
+                <table style="width: 100%; border-collapse: collapse; margin-top: var(--spacing-md);">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--color-gray-200);">
+                            <th style="text-align: left; padding: var(--spacing-sm);">Element</th>
+                            <th style="text-align: right; padding: var(--spacing-sm);">Clicks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cta in metrics.top_cta_clicks %}
+                        <tr style="border-bottom: 1px solid var(--color-gray-100);">
+                            <td style="padding: var(--spacing-sm);">{{ cta.element }}</td>
+                            <td style="text-align: right; padding: var(--spacing-sm); font-weight: 600;">{{ cta.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: var(--color-gray-500); text-align: center; padding: var(--spacing-xl);">No clicks recorded yet</p>
+            {% endif %}
+        </div>
+
+        <!-- Page Views -->
+        <div class="card">
+            <h3>Page Views</h3>
+            {% if metrics.page_views %}
+                <table style="width: 100%; border-collapse: collapse; margin-top: var(--spacing-md);">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--color-gray-200);">
+                            <th style="text-align: left; padding: var(--spacing-sm);">Page</th>
+                            <th style="text-align: right; padding: var(--spacing-sm);">Views</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for page in metrics.page_views %}
+                        <tr style="border-bottom: 1px solid var(--color-gray-100);">
+                            <td style="padding: var(--spacing-sm); font-family: monospace; font-size: var(--font-size-sm);">{{ page.page }}</td>
+                            <td style="text-align: right; padding: var(--spacing-sm); font-weight: 600;">{{ page.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: var(--color-gray-500); text-align: center; padding: var(--spacing-xl);">No page views recorded yet</p>
+            {% endif %}
+        </div>
+
+        <!-- Form Submissions -->
+        <div class="card">
+            <h3>Form Submissions</h3>
+            {% if metrics.form_submissions %}
+                <table style="width: 100%; border-collapse: collapse; margin-top: var(--spacing-md);">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--color-gray-200);">
+                            <th style="text-align: left; padding: var(--spacing-sm);">Form</th>
+                            <th style="text-align: right; padding: var(--spacing-sm);">Submissions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for form in metrics.form_submissions %}
+                        <tr style="border-bottom: 1px solid var(--color-gray-100);">
+                            <td style="padding: var(--spacing-sm);">{{ form.form }}</td>
+                            <td style="text-align: right; padding: var(--spacing-sm); font-weight: 600;">{{ form.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: var(--color-gray-500); text-align: center; padding: var(--spacing-xl);">No form submissions yet</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Info Note -->
+    <div class="alert alert-info" style="margin-top: var(--spacing-2xl);">
+        <strong>Note:</strong> This is a prototype metrics dashboard. In production, this would include more detailed analytics, date filtering, and proper authentication.
+    </div>
+</div>
+{% endblock %}

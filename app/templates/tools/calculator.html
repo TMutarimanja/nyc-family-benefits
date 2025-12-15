@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}Childcare Cost Calculator - NYC Family Benefits{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Childcare Cost Calculator</h1>
+        <p>Calculate your annual childcare expenses and see how much you could save with subsidies or co-op arrangements.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: var(--spacing-xl); max-width: 1000px; margin: 0 auto;">
+        <!-- Calculator Form -->
+        <div class="form-section animate-fade-in">
+            <form method="POST" action="{{ url_for('tools.childcare_calculator') }}" id="calculator-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label for="cost_type" class="form-label">
+                        Cost Type
+                        <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for cost type">
+                            i
+                            <span class="tooltip-content">Choose whether you pay weekly or hourly for childcare.</span>
+                        </span>
+                    </label>
+                    <select id="cost_type" name="cost_type" class="form-control" required>
+                        <option value="weekly" {% if form_data.get('cost_type') == 'weekly' %}selected{% endif %}>Weekly Rate</option>
+                        <option value="hourly" {% if form_data.get('cost_type') == 'hourly' %}selected{% endif %}>Hourly Rate</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="rate" class="form-label">
+                        <span id="rate-label">Weekly Cost ($)</span>
+                        <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for rate">
+                            i
+                            <span class="tooltip-content">Enter how much you pay for childcare.</span>
+                        </span>
+                    </label>
+                    <input type="number" 
+                           id="rate" 
+                           name="rate" 
+                           class="form-control" 
+                           placeholder="e.g., 400"
+                           min="0"
+                           step="0.01"
+                           value="{{ form_data.get('rate', '') }}"
+                           required>
+                </div>
+
+                <div class="form-group" id="hours-group" style="{% if form_data.get('cost_type') != 'hourly' %}display: none;{% endif %}">
+                    <label for="hours_per_week" class="form-label">
+                        Hours per Week
+                        <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for hours">
+                            i
+                            <span class="tooltip-content">How many hours of childcare do you use per week?</span>
+                        </span>
+                    </label>
+                    <input type="number" 
+                           id="hours_per_week" 
+                           name="hours_per_week" 
+                           class="form-control" 
+                           placeholder="e.g., 40"
+                           min="1"
+                           max="168"
+                           value="{{ form_data.get('hours_per_week', 40) }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="weeks_per_year" class="form-label">
+                        Weeks per Year
+                        <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for weeks">
+                            i
+                            <span class="tooltip-content">Most families use childcare about 50 weeks per year (accounting for vacation).</span>
+                        </span>
+                    </label>
+                    <input type="number" 
+                           id="weeks_per_year" 
+                           name="weeks_per_year" 
+                           class="form-control" 
+                           placeholder="50"
+                           min="1"
+                           max="52"
+                           value="{{ form_data.get('weeks_per_year', 50) }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="num_children" class="form-label">
+                        Number of Children
+                        <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for children">
+                            i
+                            <span class="tooltip-content">How many children need childcare?</span>
+                        </span>
+                    </label>
+                    <select id="num_children" name="num_children" class="form-control" required>
+                        <option value="1" {% if form_data.get('num_children', 1) == 1 %}selected{% endif %}>1 child</option>
+                        <option value="2" {% if form_data.get('num_children') == 2 %}selected{% endif %}>2 children</option>
+                        <option value="3" {% if form_data.get('num_children') == 3 %}selected{% endif %}>3 children</option>
+                        <option value="4" {% if form_data.get('num_children') == 4 %}selected{% endif %}>4+ children</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subsidy_monthly" class="form-label">
+                        Monthly Subsidy (Optional)
+                        <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for subsidy">
+                            i
+                            <span class="tooltip-content">If you receive a childcare subsidy, enter the monthly amount here.</span>
+                        </span>
+                    </label>
+                    <input type="number" 
+                           id="subsidy_monthly" 
+                           name="subsidy_monthly" 
+                           class="form-control" 
+                           placeholder="e.g., 500"
+                           min="0"
+                           step="0.01"
+                           value="{{ form_data.get('subsidy_monthly', '') }}">
+                    <span class="form-hint">Leave blank if you don't receive a subsidy</span>
+                </div>
+
+                <div style="margin-top: var(--spacing-xl);">
+                    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" data-track="calculator-submit">
+                        Calculate Costs
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        {% if results %}
+        <div class="calculator-results animate-fade-in">
+            <h2 style="text-align: center; margin-bottom: var(--spacing-xl);">Your Childcare Costs</h2>
+            
+            <!-- Main Cost Breakdown -->
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="label">Weekly Cost</div>
+                    <div class="value">${{ "{:,.0f}".format(results.weekly_cost) }}</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">Monthly Cost</div>
+                    <div class="value">${{ "{:,.0f}".format(results.monthly_cost) }}</div>
+                </div>
+                <div class="result-item highlight">
+                    <div class="label">Annual Cost</div>
+                    <div class="value">${{ "{:,.0f}".format(results.annual_cost) }}</div>
+                </div>
+            </div>
+
+            {% if results.subsidy_monthly > 0 %}
+            <div style="background: rgba(52, 199, 89, 0.1); border-radius: var(--radius-md); padding: var(--spacing-lg); margin: var(--spacing-xl) 0; text-align: center;">
+                <p style="margin: 0; color: var(--color-gray-700);">
+                    <strong>After your ${{ "{:,.0f}".format(results.subsidy_monthly) }}/month subsidy:</strong>
+                </p>
+                <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-success); margin-top: var(--spacing-sm);">
+                    ${{ "{:,.0f}".format(results.annual_after_subsidy) }}/year
+                </div>
+                <p style="font-size: var(--font-size-sm); color: var(--color-gray-600); margin: var(--spacing-sm) 0 0;">
+                    You save ${{ "{:,.0f}".format(results.annual_subsidy) }} annually with your subsidy
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- Co-op Savings Potential -->
+            <div style="background: rgba(0, 122, 255, 0.05); border-radius: var(--radius-md); padding: var(--spacing-lg); margin: var(--spacing-xl) 0;">
+                <h3 style="margin: 0 0 var(--spacing-md); color: var(--color-primary);">💡 Co-op Savings Potential</h3>
+                <p style="color: var(--color-gray-700); margin-bottom: var(--spacing-md);">
+                    By joining a childcare co-op and exchanging care with other families, you could save:
+                </p>
+                <div style="display: flex; justify-content: center; gap: var(--spacing-xl); flex-wrap: wrap;">
+                    <div style="text-align: center;">
+                        <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-success);">
+                            ${{ "{:,.0f}".format(results.coop_savings_low) }} - ${{ "{:,.0f}".format(results.coop_savings_high) }}
+                        </div>
+                        <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">per year (30-50% savings)</div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: var(--spacing-lg);">
+                    <a href="{{ url_for('coop.onboarding') }}" class="btn btn-primary" data-track="calculator-coop-cta">
+                        Join a Co-op & Start Saving
+                    </a>
+                </div>
+            </div>
+
+            <!-- NYC Comparisons -->
+            <h3 style="margin: var(--spacing-xl) 0 var(--spacing-md);">How You Compare to NYC Averages</h3>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--color-gray-200);">
+                            <th style="text-align: left; padding: var(--spacing-md); font-weight: 600;">Care Type</th>
+                            <th style="text-align: right; padding: var(--spacing-md); font-weight: 600;">NYC Average</th>
+                            <th style="text-align: right; padding: var(--spacing-md); font-weight: 600;">Difference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in results.comparisons %}
+                        <tr style="border-bottom: 1px solid var(--color-gray-100);">
+                            <td style="padding: var(--spacing-md);">{{ comp.type }}</td>
+                            <td style="text-align: right; padding: var(--spacing-md);">${{ "{:,.0f}".format(comp.annual_cost) }}/yr</td>
+                            <td style="text-align: right; padding: var(--spacing-md); {% if comp.is_savings %}color: var(--color-success);{% else %}color: var(--color-danger);{% endif %}">
+                                {% if comp.is_savings %}
+                                    You save ${{ "{:,.0f}".format(comp.difference) }}
+                                {% else %}
+                                    ${{ "{:,.0f}".format(-comp.difference) }} more
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- CTA Section -->
+    <div style="text-align: center; padding: var(--spacing-2xl) 0; margin-top: var(--spacing-xl);">
+        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-lg);">
+            Looking for ways to reduce your childcare costs?
+        </p>
+        <div class="cta-container">
+            <a href="{{ url_for('benefits.screener') }}" class="btn btn-secondary" data-track="calculator-benefits-cta">
+                Check Benefit Eligibility
+            </a>
+            <a href="{{ url_for('main.faq') }}" class="btn btn-outline">
+                Learn More
+            </a>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Toggle hours field based on cost type
+    const costTypeSelect = document.getElementById('cost_type');
+    const hoursGroup = document.getElementById('hours-group');
+    const rateLabel = document.getElementById('rate-label');
+    
+    costTypeSelect.addEventListener('change', function() {
+        if (this.value === 'hourly') {
+            hoursGroup.style.display = 'block';
+            rateLabel.textContent = 'Hourly Rate ($)';
+        } else {
+            hoursGroup.style.display = 'none';
+            rateLabel.textContent = 'Weekly Cost ($)';
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}
