@@ -2,6 +2,15 @@
    NYC Family Benefits - Apple HIG Inspired CSS
    ======================================== */
 
+/* Safe area support for iOS devices */
+@supports (padding-top: env(safe-area-inset-top)) {
+    body {
+        padding-top: env(safe-area-inset-top);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+}
+
 /* CSS Variables for consistent theming */
 :root {
     /* Colors - Apple-inspired palette */
@@ -139,7 +148,7 @@ a:hover {
 
 /* Navigation */
 .navbar {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.95);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 1px solid var(--color-gray-200);
@@ -147,6 +156,9 @@ a:hover {
     top: 0;
     z-index: 1000;
     padding: var(--spacing-md) 0;
+    padding-top: max(var(--spacing-md), env(safe-area-inset-top));
+    min-height: auto;
+    overflow: visible;
 }
 
 .navbar .container {
@@ -192,11 +204,12 @@ a:hover {
 /* Brand Header */
 .brand-header {
     text-align: center;
-    padding: var(--spacing-3xl) var(--spacing-lg) var(--spacing-lg);
+    padding: var(--spacing-2xl) var(--spacing-lg) var(--spacing-lg);
+    overflow: visible;
 }
 
 .brand-title {
-    font-size: 4.5rem;
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
     font-weight: 800;
     letter-spacing: -0.04em;
     margin-bottom: var(--spacing-sm);
@@ -204,6 +217,10 @@ a:hover {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    line-height: 1.1;
+    padding: 0 var(--spacing-sm);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .brand-tagline {
@@ -959,23 +976,52 @@ textarea.form-control {
         --font-size-4xl: 2rem;
     }
     
+    .navbar {
+        padding: var(--spacing-sm) 0;
+        padding-top: max(var(--spacing-sm), env(safe-area-inset-top));
+    }
+    
     .navbar .container {
         flex-direction: column;
-        gap: var(--spacing-md);
+        gap: var(--spacing-sm);
+        padding: 0 var(--spacing-md);
+    }
+    
+    .navbar-brand {
+        font-size: var(--font-size-md);
     }
     
     .navbar-nav {
         flex-wrap: wrap;
         justify-content: center;
-        gap: var(--spacing-sm);
+        gap: var(--spacing-xs);
+    }
+    
+    .nav-link {
+        padding: var(--spacing-xs) var(--spacing-sm);
+        font-size: var(--font-size-xs);
+    }
+    
+    .brand-header {
+        padding: var(--spacing-xl) var(--spacing-md) var(--spacing-md);
+    }
+    
+    .brand-title {
+        font-size: 2.5rem;
+        line-height: 1.15;
+    }
+    
+    .brand-tagline {
+        font-size: var(--font-size-md);
     }
     
     .hero {
-        padding: var(--spacing-2xl) var(--spacing-md);
+        padding: var(--spacing-lg) var(--spacing-md);
     }
     
-    .hero h1 {
-        font-size: var(--font-size-3xl);
+    .hero h1,
+    .hero .hero-headline {
+        font-size: var(--font-size-2xl);
     }
     
     .cta-container {
