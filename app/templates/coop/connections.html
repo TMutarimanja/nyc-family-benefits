@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+
+{% block title %}My Connections - Bloom2Gether{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>My Connections</h1>
+        <p class="subtitle">Manage your co-op family connections and chat with connected families.</p>
+    </div>
+    
+    <!-- Pending Requests Received -->
+    {% if pending_received %}
+    <section class="connections-section">
+        <h2 class="section-title">
+            <span class="badge badge-warning">{{ pending_received|length }}</span>
+            Pending Requests
+        </h2>
+        <div class="connections-grid">
+            {% for conn in pending_received %}
+            <div class="connection-card pending">
+                <div class="connection-avatar">
+                    {{ conn.requester.family_name[0] }}
+                </div>
+                <div class="connection-info">
+                    <h3>{{ conn.requester.family_name }}</h3>
+                    <p class="connection-details">
+                        {% if conn.requester.neighborhood %}{{ conn.requester.neighborhood }}{% endif %}
+                        {% if conn.requester.child_status %} · {{ conn.requester.child_status }}{% endif %}
+                    </p>
+                    <p class="connection-time">Requested {{ conn.created_at.strftime('%b %d, %Y') }}</p>
+                </div>
+                <div class="connection-actions">
+                    <form action="{{ url_for('coop.accept_connection', connection_id=conn.id) }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                    </form>
+                    <form action="{{ url_for('coop.decline_connection', connection_id=conn.id) }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline btn-sm">Decline</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    
+    <!-- Active Connections -->
+    <section class="connections-section">
+        <h2 class="section-title">
+            <span class="icon">💬</span>
+            Connected Families
+        </h2>
+        
+        {% if connections %}
+        <div class="connections-grid">
+            {% for item in connections %}
+            <a href="{{ url_for('coop.chat', connection_id=item.connection.id) }}" class="connection-card active">
+                <div class="connection-avatar">
+                    {{ item.other_user.family_name[0] }}
+                    {% if item.unread_count > 0 %}
+                    <span class="unread-badge">{{ item.unread_count }}</span>
+                    {% endif %}
+                </div>
+                <div class="connection-info">
+                    <h3>{{ item.other_user.family_name }}</h3>
+                    <p class="connection-details">
+                        {% if item.other_user.neighborhood %}{{ item.other_user.neighborhood }}{% endif %}
+                        {% if item.other_user.child_status %} · {{ item.other_user.child_status }}{% endif %}
+                    </p>
+                    {% if item.last_message %}
+                    <p class="last-message {% if item.unread_count > 0 %}unread{% endif %}">
+                        {% if item.last_message.sender_id == current_user.id %}You: {% endif %}
+                        {{ item.last_message.content[:50] }}{% if item.last_message.content|length > 50 %}...{% endif %}
+                    </p>
+                    {% else %}
+                    <p class="last-message empty">No messages yet - say hello!</p>
+                    {% endif %}
+                </div>
+                <div class="connection-arrow">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">👋</div>
+            <h3>No connections yet</h3>
+            <p>Find families in your area to connect with and share childcare.</p>
+            <a href="{{ url_for('coop.matches') }}" class="btn btn-primary">Find Matches</a>
+        </div>
+        {% endif %}
+    </section>
+    
+    <!-- Pending Sent Requests -->
+    {% if pending_sent %}
+    <section class="connections-section">
+        <h2 class="section-title">
+            <span class="icon">⏳</span>
+            Awaiting Response
+        </h2>
+        <div class="connections-grid">
+            {% for conn in pending_sent %}
+            <div class="connection-card waiting">
+                <div class="connection-avatar">
+                    {{ conn.receiver.family_name[0] }}
+                </div>
+                <div class="connection-info">
+                    <h3>{{ conn.receiver.family_name }}</h3>
+                    <p class="connection-details">
+                        {% if conn.receiver.neighborhood %}{{ conn.receiver.neighborhood }}{% endif %}
+                    </p>
+                    <p class="connection-time">Sent {{ conn.created_at.strftime('%b %d, %Y') }}</p>
+                </div>
+                <div class="connection-status">
+                    <span class="status-badge pending">Pending</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+<style>
+.connections-section {
+    margin-bottom: 3rem;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-warning {
+    background: #ff9500;
+    color: white;
+}
+
+.connections-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.connection-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--card-bg, white);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.2s ease;
+    text-decoration: none;
+    color: inherit;
+}
+
+.connection-card.active:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+
+.connection-card.pending {
+    border-left: 4px solid #ff9500;
+}
+
+.connection-card.waiting {
+    opacity: 0.8;
+}
+
+.connection-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #007AFF, #5856D6);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.unread-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 22px;
+    height: 22px;
+    background: #ff3b30;
+    color: white;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+}
+
+.connection-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.connection-info h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem 0;
+}
+
+.connection-details {
+    font-size: 0.875rem;
+    color: var(--text-secondary, #666);
+    margin: 0 0 0.25rem 0;
+}
+
+.connection-time {
+    font-size: 0.75rem;
+    color: var(--text-secondary, #888);
+    margin: 0;
+}
+
+.last-message {
+    font-size: 0.875rem;
+    color: var(--text-secondary, #666);
+    margin: 0.25rem 0 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.last-message.unread {
+    font-weight: 600;
+    color: var(--text-primary, #333);
+}
+
+.last-message.empty {
+    font-style: italic;
+    color: var(--text-secondary, #888);
+}
+
+.connection-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.connection-arrow {
+    color: var(--text-secondary, #888);
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.status-badge.pending {
+    background: #f5f5f7;
+    color: #666;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--card-bg, white);
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: var(--text-secondary, #666);
+    margin-bottom: 1.5rem;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.btn-success {
+    background: #34c759;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #2db350;
+}
+
+@media (max-width: 600px) {
+    .connection-card {
+        flex-wrap: wrap;
+    }
+    
+    .connection-actions {
+        width: 100%;
+        margin-top: 0.5rem;
+        justify-content: flex-end;
+    }
+}
+</style>
+{% endblock %}

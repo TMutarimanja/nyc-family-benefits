@@ -189,12 +189,47 @@ a:hover {
     background: var(--color-gray-100);
 }
 
+/* Brand Header */
+.brand-header {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-lg) var(--spacing-lg);
+}
+
+.brand-title {
+    font-size: 4.5rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin-bottom: var(--spacing-sm);
+    background: linear-gradient(135deg, #34C759 0%, #007AFF 50%, #5856D6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.brand-tagline {
+    font-size: var(--font-size-xl);
+    color: var(--color-gray-600);
+    font-weight: 500;
+    margin: 0;
+}
+
 /* Hero Section */
 .hero {
     text-align: center;
-    padding: var(--spacing-3xl) var(--spacing-lg);
+    padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-3xl);
     max-width: 900px;
     margin: 0 auto;
+}
+
+.hero .hero-headline {
+    font-size: var(--font-size-4xl);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--spacing-lg);
+    background: linear-gradient(135deg, var(--color-gray-900) 0%, var(--color-gray-700) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 .hero h1 {

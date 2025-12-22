@@ -18,8 +18,42 @@
         return sessionId;
     }
     
-    // Initialize session
+    /**
+     * Detect device type based on user agent and screen size
+     * Returns: 'mobile', 'tablet', or 'desktop'
+     */
+    function getDeviceType() {
+        const ua = navigator.userAgent.toLowerCase();
+        const screenWidth = window.innerWidth;
+        
+        // Check for mobile devices
+        const mobileKeywords = [
+            'iphone', 'ipod', 'android', 'blackberry', 'windows phone',
+            'opera mini', 'iemobile', 'mobile', 'webos'
+        ];
+        
+        const isMobileUA = mobileKeywords.some(keyword => ua.includes(keyword));
+        
+        // Check for tablets
+        const isTablet = ua.includes('ipad') || 
+                        (ua.includes('android') && !ua.includes('mobile')) ||
+                        ua.includes('tablet');
+        
+        // Combine UA detection with screen size for accuracy
+        if (isTablet || (screenWidth >= 768 && screenWidth <= 1024 && isMobileUA)) {
+            return 'tablet';
+        }
+        
+        if (isMobileUA || screenWidth < 768) {
+            return 'mobile';
+        }
+        
+        return 'desktop';
+    }
+    
+    // Initialize session and device type
     const SESSION_ID = getSessionId();
+    const DEVICE_TYPE = getDeviceType();
     
     /**
      * Log an analytics event
@@ -34,7 +68,8 @@
                 ...meta,
                 referrer: document.referrer,
                 viewport: `${window.innerWidth}x${window.innerHeight}`,
-                userAgent: navigator.userAgent
+                userAgent: navigator.userAgent,
+                device_type: DEVICE_TYPE
             }
         };
         

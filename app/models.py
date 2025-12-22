@@ -131,3 +131,41 @@ class UserSubmission(db.Model):
 
     def __repr__(self):
         return f'<UserSubmission {self.form_type}>'
+
+
+class Connection(db.Model):
+    """Model for connections between co-op families."""
+    __tablename__ = 'connections'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    requester_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    receiver_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    status = db.Column(db.String(20), default='pending')  # pending, accepted, declined
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    accepted_at = db.Column(db.DateTime, nullable=True)
+    
+    # Relationships
+    requester = db.relationship('User', foreign_keys=[requester_id], backref='sent_requests')
+    receiver = db.relationship('User', foreign_keys=[receiver_id], backref='received_requests')
+    
+    def __repr__(self):
+        return f'<Connection {self.requester_id} -> {self.receiver_id} ({self.status})>'
+
+
+class Message(db.Model):
+    """Model for chat messages between connected users."""
+    __tablename__ = 'messages'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    connection_id = db.Column(db.Integer, db.ForeignKey('connections.id'), nullable=False)
+    sender_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    read = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    connection = db.relationship('Connection', backref='messages')
+    sender = db.relationship('User', backref='sent_messages')
+    
+    def __repr__(self):
+        return f'<Message {self.id} from {self.sender_id}>'

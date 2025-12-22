@@ -214,40 +214,82 @@
 <!-- Modal for external links -->
 <div id="external-link-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
     <div style="background: white; border-radius: var(--radius-xl); padding: var(--spacing-xl); max-width: 500px; margin: var(--spacing-lg); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
-        <h3 style="margin: 0 0 var(--spacing-md) 0;">🔗 External Application Link</h3>
-        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-md);">Click the button below to open the official application website in a new tab:</p>
-        <div style="background: var(--color-gray-100); padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-lg); word-break: break-all; font-family: monospace; font-size: var(--font-size-sm);" id="modal-url"></div>
+        <h3 style="margin: 0 0 var(--spacing-md) 0;">🔗 Apply for Benefits</h3>
+        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-md);">You're about to visit the official application website. Click the button below to open it:</p>
+        <div style="background: var(--color-gray-100); padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-lg); word-break: break-all; font-family: monospace; font-size: var(--font-size-sm); position: relative;" id="modal-url-container">
+            <span id="modal-url"></span>
+            <button onclick="copyUrl()" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: var(--color-primary); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; cursor: pointer;" id="copy-btn">Copy</button>
+        </div>
         <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
-            <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="flex: 1; text-align: center;">
+            <button onclick="openExternalLink()" class="btn btn-success" style="flex: 1; text-align: center; cursor: pointer;">
                 Open Application Site →
-            </a>
-            <button onclick="closeModal()" class="btn btn-outline" style="flex: 1;">Cancel</button>
+            </button>
+            <button onclick="closeModal()" class="btn btn-outline" style="flex: 1; cursor: pointer;">Cancel</button>
         </div>
         <p style="font-size: var(--font-size-xs); color: var(--color-gray-500); margin-top: var(--spacing-md); margin-bottom: 0;">
-            💡 Tip: If the link doesn't open, right-click and select "Open in new tab" or copy the URL above.
+            💡 Tip: If the button doesn't work, click "Copy" and paste the URL in a new browser tab.
         </p>
     </div>
 </div>
 
 <script>
+let currentExternalUrl = '';
+
 // Handle external link clicks
-document.querySelectorAll('a[target="_blank"]').forEach(link => {
-    if (link.href && link.href.startsWith('http') && !link.href.includes('127.0.0.1') && !link.href.includes('localhost')) {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            showModal(this.href);
-        });
-    }
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('a[target="_blank"]').forEach(link => {
+        if (link.href && link.href.startsWith('http') && !link.href.includes('127.0.0.1') && !link.href.includes('localhost')) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                showModal(this.href);
+            });
+        }
+    });
 });
 
 function showModal(url) {
+    currentExternalUrl = url;
     document.getElementById('modal-url').textContent = url;
-    document.getElementById('modal-link').href = url;
     document.getElementById('external-link-modal').style.display = 'flex';
 }
 
 function closeModal() {
     document.getElementById('external-link-modal').style.display = 'none';
+    currentExternalUrl = '';
+}
+
+function openExternalLink() {
+    if (currentExternalUrl) {
+        window.open(currentExternalUrl, '_blank', 'noopener,noreferrer');
+        closeModal();
+    }
+}
+
+function copyUrl() {
+    if (currentExternalUrl) {
+        navigator.clipboard.writeText(currentExternalUrl).then(function() {
+            const btn = document.getElementById('copy-btn');
+            btn.textContent = 'Copied!';
+            btn.style.background = '#34c759';
+            setTimeout(() => {
+                btn.textContent = 'Copy';
+                btn.style.background = 'var(--color-primary)';
+            }, 2000);
+        }).catch(function() {
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = currentExternalUrl;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            const btn = document.getElementById('copy-btn');
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        });
+    }
 }
 
 // Close modal on background click

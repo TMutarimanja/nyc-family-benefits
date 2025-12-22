@@ -32,6 +32,75 @@ def log_event(event_name, page, element='', session_id='', meta=None):
         print(f"Error logging event: {e}")
 
 
+def get_device_breakdown():
+    """
+    Parse device type from analytics events meta field.
+    
+    Returns:
+        Dictionary with device counts and percentages
+    """
+    try:
+        events = AnalyticsEvent.query.filter(
+            AnalyticsEvent.meta.isnot(None)
+        ).all()
+        
+        device_counts = {
+            'mobile': 0,
+            'tablet': 0,
+            'desktop': 0,
+            'unknown': 0
+        }
+        
+        sessions_by_device = {}
+        
+        for event in events:
+            try:
+                meta = json.loads(event.meta)
+                device_type = meta.get('device_type', 'unknown')
+                session_id = event.session_id
+                
+                # Track unique sessions by device
+                if session_id and session_id not in sessions_by_device:
+                    sessions_by_device[session_id] = device_type
+                    if device_type in device_counts:
+                        device_counts[device_type] += 1
+                    else:
+                        device_counts['unknown'] += 1
+            except (json.JSONDecodeError, TypeError):
+                continue
+        
+        total_sessions = sum(device_counts.values())
+        
+        return {
+            'mobile': {
+                'count': device_counts['mobile'],
+                'percentage': round((device_counts['mobile'] / total_sessions * 100) if total_sessions > 0 else 0, 1)
+            },
+            'tablet': {
+                'count': device_counts['tablet'],
+                'percentage': round((device_counts['tablet'] / total_sessions * 100) if total_sessions > 0 else 0, 1)
+            },
+            'desktop': {
+                'count': device_counts['desktop'],
+                'percentage': round((device_counts['desktop'] / total_sessions * 100) if total_sessions > 0 else 0, 1)
+            },
+            'unknown': {
+                'count': device_counts['unknown'],
+                'percentage': round((device_counts['unknown'] / total_sessions * 100) if total_sessions > 0 else 0, 1)
+            },
+            'total_sessions': total_sessions
+        }
+    except Exception as e:
+        print(f"Error getting device breakdown: {e}")
+        return {
+            'mobile': {'count': 0, 'percentage': 0},
+            'tablet': {'count': 0, 'percentage': 0},
+            'desktop': {'count': 0, 'percentage': 0},
+            'unknown': {'count': 0, 'percentage': 0},
+            'total_sessions': 0
+        }
+
+
 def get_metrics():
     """
     Get aggregated analytics metrics.
@@ -77,6 +146,9 @@ def get_metrics():
             AnalyticsEvent.event_name == 'form_submit'
         ).group_by(AnalyticsEvent.element).all()
         
+        # Device type breakdown from meta field
+        device_breakdown = get_device_breakdown()
+        
         # Calculate completion rates
         screener_starts = AnalyticsEvent.query.filter(
             AnalyticsEvent.page.like('%/benefits/screener%'),
@@ -116,6 +188,7 @@ def get_metrics():
         return {
             'total_events': total_events,
             'unique_sessions': unique_sessions,
+            'device_breakdown': device_breakdown,
             'events_by_type': [
                 {'name': name, 'count': count} 
                 for name, count in events_by_type
@@ -140,6 +213,13 @@ def get_metrics():
         return {
             'total_events': 0,
             'unique_sessions': 0,
+            'device_breakdown': {
+                'mobile': {'count': 0, 'percentage': 0},
+                'tablet': {'count': 0, 'percentage': 0},
+                'desktop': {'count': 0, 'percentage': 0},
+                'unknown': {'count': 0, 'percentage': 0},
+                'total_sessions': 0
+            },
             'events_by_type': [],
             'top_cta_clicks': [],
             'page_views': [],

@@ -30,6 +30,75 @@
         </div>
     </div>
 
+    <!-- Device Breakdown -->
+    <div class="card" style="margin-top: var(--spacing-xl);">
+        <h3>📱 Device Type Breakdown</h3>
+        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-md);">
+            Sessions by device type (mobile vs desktop testing)
+        </p>
+        
+        {% if metrics.device_breakdown and metrics.device_breakdown.total_sessions > 0 %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--spacing-lg); margin-top: var(--spacing-lg);">
+                <div style="text-align: center; padding: var(--spacing-lg); background: var(--color-gray-50); border-radius: var(--radius-md);">
+                    <div style="font-size: 2.5rem;">📱</div>
+                    <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-primary);">
+                        {{ metrics.device_breakdown.mobile.count }}
+                    </div>
+                    <div style="font-size: var(--font-size-lg); color: var(--color-gray-600);">
+                        {{ metrics.device_breakdown.mobile.percentage }}%
+                    </div>
+                    <div style="font-weight: 600; margin-top: var(--spacing-xs);">Mobile</div>
+                </div>
+                
+                <div style="text-align: center; padding: var(--spacing-lg); background: var(--color-gray-50); border-radius: var(--radius-md);">
+                    <div style="font-size: 2.5rem;">📋</div>
+                    <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-secondary);">
+                        {{ metrics.device_breakdown.tablet.count }}
+                    </div>
+                    <div style="font-size: var(--font-size-lg); color: var(--color-gray-600);">
+                        {{ metrics.device_breakdown.tablet.percentage }}%
+                    </div>
+                    <div style="font-weight: 600; margin-top: var(--spacing-xs);">Tablet</div>
+                </div>
+                
+                <div style="text-align: center; padding: var(--spacing-lg); background: var(--color-gray-50); border-radius: var(--radius-md);">
+                    <div style="font-size: 2.5rem;">💻</div>
+                    <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-success);">
+                        {{ metrics.device_breakdown.desktop.count }}
+                    </div>
+                    <div style="font-size: var(--font-size-lg); color: var(--color-gray-600);">
+                        {{ metrics.device_breakdown.desktop.percentage }}%
+                    </div>
+                    <div style="font-weight: 600; margin-top: var(--spacing-xs);">Desktop</div>
+                </div>
+            </div>
+            
+            <!-- Visual Progress Bar -->
+            <div style="margin-top: var(--spacing-xl);">
+                <div style="display: flex; height: 24px; border-radius: var(--radius-full); overflow: hidden; background: var(--color-gray-200);">
+                    {% if metrics.device_breakdown.mobile.percentage > 0 %}
+                    <div style="width: {{ metrics.device_breakdown.mobile.percentage }}%; background: var(--color-primary);" title="Mobile: {{ metrics.device_breakdown.mobile.percentage }}%"></div>
+                    {% endif %}
+                    {% if metrics.device_breakdown.tablet.percentage > 0 %}
+                    <div style="width: {{ metrics.device_breakdown.tablet.percentage }}%; background: var(--color-secondary);" title="Tablet: {{ metrics.device_breakdown.tablet.percentage }}%"></div>
+                    {% endif %}
+                    {% if metrics.device_breakdown.desktop.percentage > 0 %}
+                    <div style="width: {{ metrics.device_breakdown.desktop.percentage }}%; background: var(--color-success);" title="Desktop: {{ metrics.device_breakdown.desktop.percentage }}%"></div>
+                    {% endif %}
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: var(--spacing-sm); font-size: var(--font-size-sm); color: var(--color-gray-600);">
+                    <span>📱 Mobile</span>
+                    <span>📋 Tablet</span>
+                    <span>💻 Desktop</span>
+                </div>
+            </div>
+        {% else %}
+            <p style="color: var(--color-gray-500); text-align: center; padding: var(--spacing-xl);">
+                No device data recorded yet. Device tracking starts with new sessions.
+            </p>
+        {% endif %}
+    </div>
+
     <!-- Detailed Metrics -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: var(--spacing-xl); margin-top: var(--spacing-xl);">
         
