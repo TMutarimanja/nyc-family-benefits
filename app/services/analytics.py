@@ -1,6 +1,7 @@
 """Analytics service for event tracking and metrics."""
 import json
 from datetime import datetime
+from sqlalchemy import func
 from ..models import AnalyticsEvent
 from .. import db
 
@@ -115,33 +116,33 @@ def get_metrics():
         # Events by type
         events_by_type = db.session.query(
             AnalyticsEvent.event_name,
-            db.func.count(AnalyticsEvent.id)
+            func.count(AnalyticsEvent.id)
         ).group_by(AnalyticsEvent.event_name).all()
         
         # Top clicked elements
         top_clicks = db.session.query(
             AnalyticsEvent.element,
-            db.func.count(AnalyticsEvent.id)
+            func.count(AnalyticsEvent.id)
         ).filter(
             AnalyticsEvent.event_name == 'button_click'
         ).group_by(AnalyticsEvent.element).order_by(
-            db.func.count(AnalyticsEvent.id).desc()
+            func.count(AnalyticsEvent.id).desc()
         ).limit(10).all()
         
         # Page views
         page_views = db.session.query(
             AnalyticsEvent.page,
-            db.func.count(AnalyticsEvent.id)
+            func.count(AnalyticsEvent.id)
         ).filter(
             AnalyticsEvent.event_name == 'page_view'
         ).group_by(AnalyticsEvent.page).order_by(
-            db.func.count(AnalyticsEvent.id).desc()
+            func.count(AnalyticsEvent.id).desc()
         ).limit(10).all()
         
         # Form submissions
         form_submissions = db.session.query(
             AnalyticsEvent.element,
-            db.func.count(AnalyticsEvent.id)
+            func.count(AnalyticsEvent.id)
         ).filter(
             AnalyticsEvent.event_name == 'form_submit'
         ).group_by(AnalyticsEvent.element).all()
@@ -182,7 +183,7 @@ def get_metrics():
         
         # Unique sessions
         unique_sessions = db.session.query(
-            db.func.count(db.func.distinct(AnalyticsEvent.session_id))
+            func.count(func.distinct(AnalyticsEvent.session_id))
         ).scalar() or 0
         
         return {
