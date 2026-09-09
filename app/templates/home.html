@@ -13,14 +13,14 @@
     <!-- Hero Section -->
     <section class="hero animate-fade-in">
         <h2 class="hero-headline">Raising kids should not break the bank.</h2>
-        <p>Discover benefits you may qualify for and connect with local families to share childcare. NYC families save an average of $8,000+ per year.</p>
+        <p>Find personalized NYC benefits and apply in under 3 minutes. Parents use Bloom2gether to uncover an estimated $6,500+ in average annual help—then take action with official Apply Now links.</p>
         
         <div class="cta-container">
             <a href="{{ url_for('benefits.screener') }}" class="btn btn-primary btn-lg" data-track="cta-benefits">
                 Find My Benefits
             </a>
-            <a href="{{ url_for('coop.onboarding') }}" class="btn btn-secondary btn-lg" data-track="cta-coop">
-                Join Childcare Co-op
+            <a href="{{ url_for('tools.childcare_calculator') }}" class="btn btn-secondary btn-lg" data-track="cta-calculator">
+                Calculate Childcare Costs
             </a>
         </div>
     </section>
@@ -30,27 +30,27 @@
         <div class="feature-card animate-fade-in">
             <div class="icon">💰</div>
             <h2>Benefits Finder</h2>
-            <p>Answer a few questions and get optimized, ranked results showing which NYC benefits you may qualify for—plus personalized recommendations.</p>
+            <p>Answer five questions and get ranked NYC programs—ACS childcare help, 3-K/Pre-K, SNAP, WIC, and more—with Apply Now links.</p>
             <a href="{{ url_for('benefits.screener') }}" class="btn btn-outline" data-track="feature-benefits">
                 Find My Benefits
             </a>
         </div>
         
         <div class="feature-card animate-fade-in">
-            <div class="icon">👨‍👩‍👧‍👦</div>
-            <h2>Childcare Co-op</h2>
-            <p>Connect with vetted local families to share childcare responsibilities. Save money while building community.</p>
-            <a href="{{ url_for('coop.onboarding') }}" class="btn btn-outline" data-track="feature-coop">
-                Find Matches
+            <div class="icon">🧮</div>
+            <h2>Cost Calculator</h2>
+            <p>See what you pay today and how free seats or subsidies from your screener results could lower the bill.</p>
+            <a href="{{ url_for('tools.childcare_calculator') }}" class="btn btn-outline" data-track="feature-calculator">
+                Calculate Costs
             </a>
         </div>
         
         <div class="feature-card animate-fade-in">
-            <div class="icon">🧮</div>
-            <h2>Cost Calculator</h2>
-            <p>Calculate your annual childcare costs and see how much you could save with subsidies or co-op arrangements.</p>
-            <a href="{{ url_for('tools.childcare_calculator') }}" class="btn btn-outline" data-track="feature-calculator">
-                Calculate Costs
+            <div class="icon">👨‍👩‍👧‍👦</div>
+            <h2>Childcare Co-op</h2>
+            <p>After you secure benefits, connect with nearby families to share care and cut remaining costs.</p>
+            <a href="{{ url_for('coop.onboarding') }}" class="btn btn-outline" data-track="feature-coop">
+                Explore Co-op
             </a>
         </div>
     </section>
@@ -58,20 +58,20 @@
     <!-- Trust Section -->
     <section class="trust-section" style="text-align: center; padding: var(--spacing-2xl) 0; margin-top: var(--spacing-xl);">
         <p style="font-size: var(--font-size-lg); color: var(--color-gray-600); margin-bottom: var(--spacing-lg);">
-            Trusted by NYC families across all five boroughs
+            Built for NYC parents in the cost decision window
         </p>
         <div style="display: flex; justify-content: center; gap: var(--spacing-2xl); flex-wrap: wrap;">
             <div style="text-align: center;">
-                <div style="font-size: var(--font-size-3xl); font-weight: 700; color: var(--color-primary);">8+</div>
-                <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">Benefits Programs</div>
+                <div style="font-size: var(--font-size-3xl); font-weight: 700; color: var(--color-primary);">&lt;3 min</div>
+                <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">To personalized results</div>
             </div>
             <div style="text-align: center;">
-                <div style="font-size: var(--font-size-3xl); font-weight: 700; color: var(--color-primary);">$15K</div>
-                <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">Avg. Annual Savings</div>
+                <div style="font-size: var(--font-size-3xl); font-weight: 700; color: var(--color-primary);">$6,500+</div>
+                <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">Avg. help identified</div>
             </div>
             <div style="text-align: center;">
-                <div style="font-size: var(--font-size-3xl); font-weight: 700; color: var(--color-primary);">100%</div>
-                <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">Free to Use</div>
+                <div style="font-size: var(--font-size-3xl); font-weight: 700; color: var(--color-primary);">9</div>
+                <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">NYC programs screened</div>
             </div>
         </div>
     </section>

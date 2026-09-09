@@ -7,8 +7,27 @@
     <!-- Page Header -->
     <div class="page-header">
         <h1>Childcare Cost Calculator</h1>
-        <p>Calculate your annual childcare expenses and see how much you could save with subsidies or co-op arrangements.</p>
+        <p>Calculate your annual childcare expenses and see how much free seats or subsidies from your benefits screener could lower the bill.</p>
     </div>
+
+    {% if has_screener_estimate %}
+    <div class="animate-fade-in" style="max-width: 1000px; margin: 0 auto var(--spacing-lg); background: rgba(52, 199, 89, 0.1); border: 1px solid rgba(52, 199, 89, 0.35); border-radius: var(--radius-md); padding: var(--spacing-lg);">
+        <strong>From your benefits screener:</strong>
+        we prefilled about <strong>${{ "{:,.0f}".format(form_data.get('subsidy_monthly', 0)) }}/month</strong>
+        in estimated childcare relief
+        {% if prefill.get('estimated_savings') %}
+        (part of ~${{ "{:,}".format(prefill.estimated_savings) }}/year total program value)
+        {% endif %}.
+        Enter what you pay today to see your net cost.
+        <div style="margin-top: var(--spacing-sm);">
+            <a href="{{ url_for('benefits.screener') }}" style="font-size: var(--font-size-sm);">Update screener answers →</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="animate-fade-in" style="max-width: 1000px; margin: 0 auto var(--spacing-lg); background: var(--color-gray-100); border-radius: var(--radius-md); padding: var(--spacing-lg);">
+        Tip: run the <a href="{{ url_for('benefits.screener') }}">Benefits Finder</a> first to auto-estimate monthly subsidy / free-seat relief.
+    </div>
+    {% endif %}
 
     <div style="display: grid; grid-template-columns: 1fr; gap: var(--spacing-xl); max-width: 1000px; margin: 0 auto;">
         <!-- Calculator Form -->
@@ -104,10 +123,10 @@
 
                 <div class="form-group">
                     <label for="subsidy_monthly" class="form-label">
-                        Monthly Subsidy (Optional)
+                        Monthly subsidy / free-seat relief
                         <span class="tooltip-trigger" tabindex="0" role="button" aria-label="Help for subsidy">
                             i
-                            <span class="tooltip-content">If you receive a childcare subsidy, enter the monthly amount here.</span>
+                            <span class="tooltip-content">Prefills from your screener when available. Includes estimated ACS/EarlyLearn help or the value of a free 3-K/Pre-K seat.</span>
                         </span>
                     </label>
                     <input type="number" 
@@ -118,7 +137,7 @@
                            min="0"
                            step="0.01"
                            value="{{ form_data.get('subsidy_monthly', '') }}">
-                    <span class="form-hint">Leave blank if you don't receive a subsidy</span>
+                    <span class="form-hint">{% if has_screener_estimate %}Prefilled from your screener — edit if you know your real award.{% else %}Leave blank if you don’t receive help yet, or complete the Benefits Finder first.{% endif %}</span>
                 </div>
 
                 <div style="margin-top: var(--spacing-xl);">
@@ -153,13 +172,14 @@
             {% if results.subsidy_monthly > 0 %}
             <div style="background: rgba(52, 199, 89, 0.1); border-radius: var(--radius-md); padding: var(--spacing-lg); margin: var(--spacing-xl) 0; text-align: center;">
                 <p style="margin: 0; color: var(--color-gray-700);">
-                    <strong>After your ${{ "{:,.0f}".format(results.subsidy_monthly) }}/month subsidy:</strong>
+                    <strong>After ~${{ "{:,.0f}".format(results.subsidy_monthly) }}/month estimated relief:</strong>
                 </p>
                 <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-success); margin-top: var(--spacing-sm);">
                     ${{ "{:,.0f}".format(results.annual_after_subsidy) }}/year
                 </div>
                 <p style="font-size: var(--font-size-sm); color: var(--color-gray-600); margin: var(--spacing-sm) 0 0;">
-                    You save ${{ "{:,.0f}".format(results.annual_subsidy) }} annually with your subsidy
+                    About ${{ "{:,.0f}".format(results.annual_subsidy) }} covered annually
+                    {% if results.pct_covered %}({{ results.pct_covered }}% of your care cost){% endif %}
                 </p>
             </div>
             {% endif %}

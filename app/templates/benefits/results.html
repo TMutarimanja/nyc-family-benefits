@@ -19,9 +19,9 @@
 
     <!-- Results Hero -->
     <div class="results-hero animate-fade-in">
-        <p style="font-size: var(--font-size-lg); color: var(--color-gray-600); margin-bottom: var(--spacing-sm);">Based on your information, you could save up to</p>
+        <p style="font-size: var(--font-size-lg); color: var(--color-gray-600); margin-bottom: var(--spacing-sm);">Based on your information, you could access about</p>
         <div class="savings-amount">${{ "{:,}".format(estimated_savings) }}/year</div>
-        <p>You may be eligible for {{ programs|length }} benefit program{{ 's' if programs|length != 1 else '' }}, ranked by potential value.</p>
+        <p>in estimated program value across {{ programs|length }} benefit{{ 's' if programs|length != 1 else '' }}, ranked by impact. Estimates are illustrative—not a guarantee of eligibility or award amount.</p>
         
         {% if profile_summary %}
         <div style="display: flex; gap: var(--spacing-lg); justify-content: center; flex-wrap: wrap; margin-top: var(--spacing-lg);">
@@ -34,6 +34,19 @@
             <span style="background: var(--color-gray-100); padding: var(--spacing-xs) var(--spacing-md); border-radius: var(--radius-full); font-size: var(--font-size-sm);">
                 {{ profile_summary.num_children }} child{% if profile_summary.num_children != 1 %}ren{% endif %}
             </span>
+            {% if profile_summary.borough %}
+            <span style="background: var(--color-gray-100); padding: var(--spacing-xs) var(--spacing-md); border-radius: var(--radius-full); font-size: var(--font-size-sm);">
+                {{ profile_summary.borough }}
+            </span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if suggested_monthly_subsidy %}
+        <div style="margin-top: var(--spacing-xl);">
+            <a href="{{ url_for('tools.childcare_calculator') }}" class="btn btn-secondary" data-track="results-to-calculator">
+                See how this lowers your childcare bill (~${{ "{:,}".format(suggested_monthly_subsidy) }}/mo relief) →
+            </a>
         </div>
         {% endif %}
     </div>
@@ -195,14 +208,14 @@
 
     <!-- Additional Actions -->
     <div style="text-align: center; padding: var(--spacing-2xl) 0; border-top: 1px solid var(--color-gray-200); margin-top: var(--spacing-2xl);">
-        <h3>Want to save even more?</h3>
-        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-lg);">Join our childcare co-op to connect with local families and share childcare costs.</p>
+        <h3>Next: turn estimates into a lower monthly bill</h3>
+        <p style="color: var(--color-gray-600); margin-bottom: var(--spacing-lg);">Use the calculator with your screener estimate, then apply with the official links above.</p>
         <div class="cta-container">
-            <a href="{{ url_for('coop.onboarding') }}" class="btn btn-primary" data-track="results-coop-cta">
-                Join Childcare Co-op
-            </a>
-            <a href="{{ url_for('tools.childcare_calculator') }}" class="btn btn-secondary" data-track="results-calculator-cta">
+            <a href="{{ url_for('tools.childcare_calculator') }}" class="btn btn-primary" data-track="results-calculator-cta">
                 Calculate Childcare Costs
+            </a>
+            <a href="{{ url_for('coop.onboarding') }}" class="btn btn-secondary" data-track="results-coop-cta">
+                Explore Childcare Co-op
             </a>
             <a href="{{ url_for('benefits.screener') }}" class="btn btn-outline">
                 Start Over
