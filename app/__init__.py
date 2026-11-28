@@ -2,17 +2,12 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
-from flask_login import LoginManager
 
 from .config import Config
 
 # Initialize extensions
 db = SQLAlchemy()
 csrf = CSRFProtect()
-login_manager = LoginManager()
-login_manager.login_view = 'auth.login'
-login_manager.login_message = 'Please sign in to access this page.'
-login_manager.login_message_category = 'info'
 
 
 def create_app(config_class=Config):
@@ -23,37 +18,23 @@ def create_app(config_class=Config):
     # Initialize extensions
     db.init_app(app)
     csrf.init_app(app)
-    login_manager.init_app(app)
-    
-    # User loader for Flask-Login
-    from .models import User
-    
-    @login_manager.user_loader
-    def load_user(user_id):
-        return User.query.get(int(user_id))
 
     # Import and register blueprints
     from .routes.main import main_bp
     from .routes.benefits import benefits_bp
-    from .routes.coop import coop_bp
     from .routes.tools import tools_bp
     from .routes.api import api_bp
-    from .routes.auth import auth_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(benefits_bp)
-    app.register_blueprint(coop_bp)
     app.register_blueprint(tools_bp)
     app.register_blueprint(api_bp)
-    app.register_blueprint(auth_bp)
     
     # Exempt blueprints from CSRF for prototype
     # In production, ensure proper session/cookie handling
     csrf.exempt(api_bp)
     csrf.exempt(benefits_bp)
-    csrf.exempt(coop_bp)
     csrf.exempt(tools_bp)
-    csrf.exempt(auth_bp)
 
     # Create database tables and seed data
     with app.app_context():
@@ -64,8 +45,8 @@ def create_app(config_class=Config):
 
 
 def seed_data():
-    """Seed / sync benefits programs and sample co-op families."""
-    from .models import BenefitsProgram, CoopFamily
+    """Seed / sync benefits programs."""
+    from .models import BenefitsProgram
 
     program_specs = [
         {
@@ -160,77 +141,3 @@ def seed_data():
         else:
             db.session.add(BenefitsProgram(**spec))
     db.session.commit()
-
-    # Seed coop families if empty
-    if CoopFamily.query.count() == 0:
-        families = [
-            CoopFamily(
-                family_name="The Garcia Family",
-                neighborhood="Upper West Side",
-                zip_code="10025",
-                availability="Weekday mornings, Saturday afternoons",
-                child_age="3",
-                child_status="Toddler",
-                notes="Looking for consistent weekday morning care swap. Bilingual Spanish/English household.",
-                vetting_badges="Background Check,First Aid Certified,References Verified",
-                rating=4.8
-            ),
-            CoopFamily(
-                family_name="The Kim Family",
-                neighborhood="Astoria",
-                zip_code="11103",
-                availability="Weekday afternoons, Flexible weekends",
-                child_age="4",
-                child_status="Preschooler",
-                notes="Former preschool teacher in the family. Great with arts and crafts activities.",
-                vetting_badges="Background Check,CPR Certified,References Verified,Early Childhood Education",
-                rating=4.9
-            ),
-            CoopFamily(
-                family_name="Brooklyn Parents Collective",
-                neighborhood="Park Slope",
-                zip_code="11215",
-                availability="Rotating schedule, All days",
-                child_age="2-5",
-                child_status="Mixed ages",
-                notes="Established co-op with 6 families. Weekly rotation system. Indoor/outdoor play space.",
-                vetting_badges="Background Check,First Aid Certified,Established Co-op,Insured",
-                rating=4.7
-            ),
-            CoopFamily(
-                family_name="The Johnson Family",
-                neighborhood="Harlem",
-                zip_code="10030",
-                availability="Weekday evenings, Weekend mornings",
-                child_age="1",
-                child_status="Infant",
-                notes="New parents looking to connect with other families with infants. Flexible scheduling.",
-                vetting_badges="Background Check,References Verified",
-                rating=4.5
-            ),
-            CoopFamily(
-                family_name="The Patel Family",
-                neighborhood="Jackson Heights",
-                zip_code="11372",
-                availability="Monday, Wednesday, Friday afternoons",
-                child_age="5",
-                child_status="Kindergartner",
-                notes="After-school care swap preferred. Can help with homework and provide healthy snacks.",
-                vetting_badges="Background Check,First Aid Certified,References Verified",
-                rating=4.6
-            ),
-            CoopFamily(
-                family_name="Queens Village Co-op",
-                neighborhood="Flushing",
-                zip_code="11355",
-                availability="Weekdays, Flexible",
-                child_age="3-4",
-                child_status="Toddler/Preschooler",
-                notes="Small co-op of 4 families. Mandarin and English spoken. Focus on early learning activities.",
-                vetting_badges="Background Check,CPR Certified,Established Co-op,References Verified",
-                rating=4.8
-            ),
-        ]
-        for family in families:
-            db.session.add(family)
-        db.session.commit()

@@ -28,18 +28,6 @@ def faq():
             'answer': 'Free 3-K/Pre-K seats can replace tuition. ACS/EarlyLearn subsidies can reduce what you pay a licensed provider. After you screen, the Cost Calculator prefills estimated monthly relief so you can see net cost vs what you pay today.'
         },
         {
-            'question': 'How does the childcare co-op work?',
-            'answer': 'The co-op connects families who want to share care after benefits. It is a secondary savings path (often 30–50% of remaining out-of-pocket costs), not a substitute for applying to subsidies and free seats first.'
-        },
-        {
-            'question': 'How are co-op families vetted?',
-            'answer': 'Profiles may show badges such as background check or CPR. Treat badges as signals to verify directly with families—always meet in person and follow your own safety checks.'
-        },
-        {
-            'question': 'How much can I save with childcare co-ops?',
-            'answer': 'Families who exchange care often target 30–50% savings on remaining paid hours. Use the calculator after the screener to estimate your leftover bill, then model co-op savings on that amount.'
-        },
-        {
             'question': 'Is my information secure?',
             'answer': 'We store screener answers in your session to personalize results and calculator prefills. Do not enter SSNs or bank details here—apply on official government sites for those steps.'
         },

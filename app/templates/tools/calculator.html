@@ -184,27 +184,6 @@
             </div>
             {% endif %}
 
-            <!-- Co-op Savings Potential -->
-            <div style="background: rgba(0, 122, 255, 0.05); border-radius: var(--radius-md); padding: var(--spacing-lg); margin: var(--spacing-xl) 0;">
-                <h3 style="margin: 0 0 var(--spacing-md); color: var(--color-primary);">💡 Co-op Savings Potential</h3>
-                <p style="color: var(--color-gray-700); margin-bottom: var(--spacing-md);">
-                    By joining a childcare co-op and exchanging care with other families, you could save:
-                </p>
-                <div style="display: flex; justify-content: center; gap: var(--spacing-xl); flex-wrap: wrap;">
-                    <div style="text-align: center;">
-                        <div style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-success);">
-                            ${{ "{:,.0f}".format(results.coop_savings_low) }} - ${{ "{:,.0f}".format(results.coop_savings_high) }}
-                        </div>
-                        <div style="font-size: var(--font-size-sm); color: var(--color-gray-600);">per year (30-50% savings)</div>
-                    </div>
-                </div>
-                <div style="text-align: center; margin-top: var(--spacing-lg);">
-                    <a href="{{ url_for('coop.onboarding') }}" class="btn btn-primary" data-track="calculator-coop-cta">
-                        Join a Co-op & Start Saving
-                    </a>
-                </div>
-            </div>
-
             <!-- NYC Comparisons -->
             <h3 style="margin: var(--spacing-xl) 0 var(--spacing-md);">How You Compare to NYC Averages</h3>
             <div style="overflow-x: auto;">

@@ -3,52 +3,8 @@
         <a href="{{ url_for('main.home') }}" class="navbar-brand">Bloom2gether</a>
         <ul class="navbar-nav">
             <li><a href="{{ url_for('benefits.screener') }}" class="nav-link">Find Benefits</a></li>
-            <li><a href="{{ url_for('coop.onboarding') }}" class="nav-link">Childcare Co-op</a></li>
             <li><a href="{{ url_for('tools.childcare_calculator') }}" class="nav-link">Calculator</a></li>
             <li><a href="{{ url_for('main.faq') }}" class="nav-link">FAQ</a></li>
-            {% if current_user.is_authenticated %}
-            <li><a href="{{ url_for('coop.connections') }}" class="nav-link nav-link-messages">
-                💬
-                {% set unread = namespace(count=0) %}
-                {% if current_user.received_requests %}
-                    {% for conn in current_user.received_requests %}
-                        {% if conn.status == 'pending' %}
-                            {% set unread.count = unread.count + 1 %}
-                        {% endif %}
-                    {% endfor %}
-                {% endif %}
-                {% if unread.count > 0 %}
-                <span class="nav-badge">{{ unread.count }}</span>
-                {% endif %}
-            </a></li>
-            <li><a href="{{ url_for('auth.profile') }}" class="nav-link" style="font-weight: 600;">{{ current_user.family_name }}</a></li>
-            {% else %}
-            <li><a href="{{ url_for('auth.login') }}" class="nav-link">Sign In</a></li>
-            <li><a href="{{ url_for('auth.signup') }}" class="btn btn-primary" style="padding: var(--spacing-xs) var(--spacing-md); font-size: var(--font-size-sm);">Sign Up</a></li>
-            {% endif %}
         </ul>
     </div>
 </nav>
-
-<style>
-.nav-link-messages {
-    position: relative;
-    font-size: 1.25rem !important;
-}
-
-.nav-badge {
-    position: absolute;
-    top: -4px;
-    right: -8px;
-    background: #ff3b30;
-    color: white;
-    font-size: 0.625rem;
-    min-width: 16px;
-    height: 16px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-}
-</style>

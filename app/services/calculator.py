@@ -53,9 +53,6 @@ def calculate_childcare_costs(
             "is_savings": diff > 0,
         })
 
-    coop_savings_low = int(annual_after_subsidy * 0.30)
-    coop_savings_high = int(annual_after_subsidy * 0.50)
-
     days_per_week = 5
     daily_cost = weekly_cost_total / days_per_week
     effective_hourly = weekly_cost_total / hours_per_week if hours_per_week > 0 else 0
@@ -70,8 +67,6 @@ def calculate_childcare_costs(
         "annual_subsidy": round(annual_relief, 2),
         "annual_after_subsidy": round(annual_after_subsidy, 2),
         "monthly_after_subsidy": round(monthly_after_subsidy, 2),
-        "coop_savings_low": coop_savings_low,
-        "coop_savings_high": coop_savings_high,
         "comparisons": comparisons,
         "num_children": num_children,
         "weeks_per_year": weeks_per_year,

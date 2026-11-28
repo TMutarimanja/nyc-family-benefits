@@ -660,15 +660,6 @@ def generate_smart_recommendations(
         "action": "Use free VITA help if eligible, or a trusted tax preparer",
     })
 
-    if youngest_child_age <= 5:
-        recommendations.append({
-            "type": "savings",
-            "icon": "👨‍👩‍👧‍👦",
-            "title": "Co-op care can lower costs further",
-            "description": "Sharing care with nearby families can cut 30–50% of remaining out-of-pocket costs.",
-            "action": "Explore Childcare Co-op after you apply for benefits",
-        })
-
     recommendations.append({
         "type": "preparation",
         "icon": "📁",
