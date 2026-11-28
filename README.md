@@ -1,142 +1,40 @@
-# Bloom2gether
+# Bloom2gether: NYC Childcare Benefits Finder
 
-**Personalized NYC family benefits — find help, see cost impact, apply in under 3 minutes.**
+Our team built a web app that helps NYC parents find childcare help and benefits they may qualify for, see how much they could save, and go straight to the official application.
 
-Portfolio project · Data Product Design · Flask web app  
-GitHub: [TMutarimanja/nyc-family-benefits](https://github.com/TMutarimanja/nyc-family-benefits)
+**Tools:** Python, Flask, SQLite, HTML/CSS/JavaScript
 
----
+## Why
 
-## Portfolio summary (copy for project cards)
+Childcare in NYC can cost as much as rent. Many families miss out on help like childcare subsidies, free 3-K and Pre-K, SNAP and WIC because the programs are spread across different agencies and hard to compare.
 
-> **Bloom2gether** helps NYC parents overwhelmed by childcare costs discover subsidies and free programs they may qualify for, estimate how that help lowers their bill, and apply through official government links — in under 3 minutes.
+## What we did
 
-| | |
-|---|---|
-| **Role** | Product design + full-stack implementation (team: Dataholics) |
-| **Timeline** | Fall 2025 · research → MVP → validation |
-| **Stack** | Python, Flask, SQLAlchemy, SQLite, Jinja2, vanilla JS/CSS |
-| **Focus** | Benefits screener, eligibility estimates, Apply Now conversion, cost calculator |
+1. **Interviewed 15 parents.** Cost was the biggest worry for most of them.
+2. **Tested an early version with 3 users.** A plain list of programs felt like a "dead end", and users wanted to know which programs fit them and what to do next.
+3. **Built the app:**
+   - a 5-question screener (ZIP code, income, household size, number of children, youngest child's age)
+   - a ranked list of programs with estimated savings
+   - "Apply Now" links to official NYC and NY State websites
+   - a cost calculator that shows childcare cost before and after help
+4. **Ran an A/B test with 100 users over 10 days.** The new design raised engagement from **41% to 53%**.
 
----
+## Limitations
 
-## Problem
+- This is a prototype, not an official benefits decision tool. Savings are estimates.
+- The A/B test was small (100 users).
 
-Raising kids in NYC is expensive. Childcare often rivals rent, yet many families miss subsidies and free seats (ACS childcare help, EarlyLearn, 3-K/Pre-K, SNAP, WIC, and more) because programs are scattered across agencies and hard to compare.
+## What I'd do next
 
-**Jobs-to-be-done:**  
-*When I’m deciding if I can afford to start or grow my family in NYC, I want to quickly understand my costs and available financial help, so I can decide with confidence without weeks of research.*
+- Add Spanish and Chinese versions.
+- Make the subsidy rules more exact.
 
-### Evidence (research highlights)
+## Files
 
-- Interviews (N=15): cost was the #1 barrier for most parents  
-- Usability (N=3): static benefit lists felt like a “dead end”; users expected a screener + direct next steps  
-- A/B test (N=100, 10 days): engagement **41% → 53% (+12pp)**; mobile **+20pp**
+- [`app/`](app/): Flask app (pages, eligibility logic, calculator)
+- [`tests/`](tests/): tests for the eligibility rules and calculator
 
----
-
-## Solution
-
-Bloom2gether is a **mobile-first benefits navigator** (not another directory):
-
-1. **Benefits Finder** — 5 inputs (ZIP, income, household, children, youngest age)  
-2. **Personalized results** — ranked programs, illustrative annual value, documents & tips  
-3. **Apply Now** — links to official NYC/NYS sites (ACS, MySchools, ACCESS HRA, NY State of Health, etc.)  
-4. **Cost calculator** — prefills estimated monthly childcare relief from the screener so parents see net cost  
-
-Secondary: childcare co-op exploration after benefits (not the MVP lead).
-
-### Programs screened
-
-ACS Child Care Subsidy · EarlyLearn NYC · 3-K for All · Pre-K for All · SNAP · WIC · Child Health Plus · HEAP · NYC Child Care Tax Credit
-
-### Design choices that matter
-
-- **No double-counting** free 3-K/Pre-K with full daycare subsidies  
-- **ZIP → borough** context for NYC residency guidance  
-- **Conservative estimates** labeled as illustrative, not guarantees  
-- **Clear CTA hierarchy:** Find benefits → see impact → apply / calculate costs  
+**How to run:** `pip install -r requirements.txt`, then `flask --app run.py run`, then open http://127.0.0.1:5000
 
 ---
-
-## Outcome & positioning
-
-| Claim (product goal) | How the MVP supports it |
-|---|---|
-| Under ~3 minutes to clarity | Single screener → results; no account required for benefits |
-| Action, not just information | Apply Now + application plan + official URLs |
-| Cost clarity | Calculator wired to screener subsidy / free-seat estimate |
-| Trust | Disclaimers, FAQ, realistic stacking rules |
-
-**Portfolio framing:** MVP / prototype benefits navigator validated with research and A/B testing — not a live government benefits determination system.
-
----
-
-## Product screens (suggested portfolio gallery)
-
-1. Homepage — problem framing + primary CTA  
-2. Benefits screener — five fields + tooltips  
-3. Results — savings headline, ranked programs, Apply Now  
-4. Calculator — prefilled relief + before/after annual cost  
-
----
-
-## Tech stack
-
-- **Backend:** Flask 3, Flask-SQLAlchemy, Flask-Login (co-op), Flask-WTF  
-- **Data:** SQLite (seeded NYC program catalog)  
-- **Frontend:** Jinja2 templates, custom CSS, analytics event tracking  
-- **Deploy:** gunicorn · `render.yaml` / Procfile ready  
-
-```
-nyc-family-benefits/
-├── app/
-│   ├── routes/          # benefits, tools, coop, auth, api
-│   ├── services/        # eligibility engine, calculator, matching
-│   ├── templates/       # UI
-│   └── static/          # CSS / JS
-├── tests/               # eligibility & calculator unit tests
-├── run.py
-└── requirements.txt
-```
-
----
-
-## Run locally
-
-```bash
-cd nyc-family-benefits
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-flask --app run.py run --debug
-```
-
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000)
-
-```bash
-pytest tests/test_benefits_engine.py -q
-```
-
----
-
-## What I’d build next
-
-1. Spanish (then Chinese) UI for NYC reach  
-2. Tighter ACS voucher rules + enrollment-window calendar  
-3. Ship co-op only after benefits funnel hits completion / Apply CTR gates  
-4. Stronger privacy + CSRF posture for production  
-
----
-
-## Team & course
-
-**Dataholics** · Data Product Design · Final product case  
-
-Built to demonstrate: problem framing, JTBD, MVP scoping, instrumentation, and a working conversion path from research insight → shippable prototype.
-
----
-
-## License
-
-Prototype for demonstration and portfolio use.
+*Team project (Dataholics), Data Product Design, M.S. Data Analytics & Visualization, Yeshiva University (Fall 2025)*
